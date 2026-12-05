@@ -4,6 +4,7 @@ import UIKit
 struct ZoomableScrollView: UIViewRepresentable {
     let image: UIImage
     var maximumZoomScale: CGFloat = 3.0
+    var isCurrentPage: Bool = true
     @Binding var isAtMinimumZoom: Bool
     var onSingleTap: (() -> Void)?
     var onLongPress: (() -> Void)?
@@ -52,6 +53,11 @@ struct ZoomableScrollView: UIViewRepresentable {
         guard let imageView = context.coordinator.imageView else { return }
         if imageView.image !== image {
             imageView.image = image
+            context.coordinator.resetZoom()
+        }
+        // Off-screen pages keep their UIScrollView alive in TabView; a stale zoom
+        // would reopen the drag-to-dismiss gate when the user swipes back.
+        if !isCurrentPage, scrollView.zoomScale > scrollView.minimumZoomScale + 0.01 {
             context.coordinator.resetZoom()
         }
     }

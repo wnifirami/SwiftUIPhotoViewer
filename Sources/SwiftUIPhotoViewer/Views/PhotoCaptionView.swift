@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Gradient caption bar — clear → 85 % black, max 30 % of screen height.
 struct PhotoCaptionView: View {
     let photo: any PhotoViewerPhoto
+    let maximumHeight: CGFloat
 
     var body: some View {
         if hasContent {
@@ -20,7 +20,7 @@ struct PhotoCaptionView: View {
                 .padding(.horizontal, 8)
                 .padding(.vertical, 7)
             }
-            .frame(maxHeight: UIScreen.main.bounds.height * 0.30)
+            .frame(maxHeight: maximumHeight)
         }
     }
 

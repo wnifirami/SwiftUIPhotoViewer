@@ -7,7 +7,7 @@ public protocol PhotoViewerPhoto: AnyObject {
     var imageData: Data? { get }
     /// Full-resolution still image.
     var image: UIImage? { get }
-    /// Shown while the full image is loading.
+    /// Fallback shown when neither `imageData` nor `image` is available.
     var placeholderImage: UIImage? { get }
 
     var attributedCaptionTitle:   NSAttributedString? { get }
@@ -23,9 +23,4 @@ public extension PhotoViewerPhoto {
     var attributedCaptionTitle:   NSAttributedString? { nil }
     var attributedCaptionSummary: NSAttributedString? { nil }
     var attributedCaptionCredit:  NSAttributedString? { nil }
-}
-
-// Post this (pass the photo as `object`) to refresh a photo that loaded async.
-public extension Notification.Name {
-    static let photoViewerPhotoImageUpdated = Notification.Name("PhotoViewerPhotoImageUpdated")
 }

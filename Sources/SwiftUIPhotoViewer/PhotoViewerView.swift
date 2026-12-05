@@ -21,6 +21,7 @@ public struct PhotoViewerView: View {
     @State private var isDragging:   Bool    = false
     @State private var isAtMinZoom:  Bool    = true
     @State private var dragY:        CGFloat = 0
+    @State private var containerSize: CGSize = .zero
 
     // MARK: Init
 
@@ -49,25 +50,32 @@ public struct PhotoViewerView: View {
     // MARK: Body
 
     public var body: some View {
-        ZStack {
-            Color.black.ignoresSafeArea().opacity(bgOpacity)
-            photoContent
-            // Always in the tree so safeTop resolves on first render (before the
-            // overlay is needed). Glitch-free appearance: just an opacity change.
-            HeroOverlayView(
-                photos:        photos,
-                currentIndex:  currentIndex,
-                configuration: configuration,
-                onClose:       close
-            )
-            .opacity(showOverlay ? 1 : 0)
-            .allowsHitTesting(showOverlay)
+        GeometryReader { geometry in
+            ZStack {
+                Color.black.ignoresSafeArea().opacity(bgOpacity)
+                photoContent
+                // Always in the tree so safeTop resolves on first render (before the
+                // overlay is needed). Glitch-free appearance: just an opacity change.
+                HeroOverlayView(
+                    photos:               photos,
+                    currentIndex:         currentIndex,
+                    configuration:        configuration,
+                    captionMaximumHeight: geometry.size.height * 0.30,
+                    onClose:              close
+                )
+                .opacity(showOverlay ? 1 : 0)
+                .allowsHitTesting(showOverlay)
+            }
+            .onAppear {
+                containerSize = geometry.size
+                animateIn(in: CGRect(origin: .zero, size: geometry.size))
+            }
+            .onChange(of: geometry.size) { _, newSize in containerSize = newSize }
         }
         .ignoresSafeArea()
         .statusBar(hidden: true)
         .transition(.identity)
         .simultaneousGesture(panGesture)
-        .onAppear(perform: animateIn)
     }
 
     // MARK: - Photo content
@@ -105,7 +113,7 @@ public struct PhotoViewerView: View {
     @ViewBuilder
     private var frameHero: some View {
         if let image = image(at: currentIndex) {
-            let screen = UIScreen.main.bounds
+            let screen = containerRect
             Image(uiImage: image)
                 .resizable()
                 .scaledToFill()
@@ -136,6 +144,7 @@ public struct PhotoViewerView: View {
                         ZoomableScrollView(
                             image: image,
                             maximumZoomScale: configuration.maximumZoomScaleProvider?(photos[index]) ?? 3.0,
+                            isCurrentPage: index == currentIndex,
                             isAtMinimumZoom: zoomBinding(for: index),
                             onSingleTap: {
                                 withAnimation(.easeInOut(duration: 0.2)) { showOverlay.toggle() }
@@ -158,8 +167,7 @@ public struct PhotoViewerView: View {
 
     // MARK: - Open animation
 
-    private func animateIn() {
-        let screen         = UIScreen.main.bounds
+    private func animateIn(in screen: CGRect) {
         let thumbnailFrame = sourceFrameProvider(currentIndex)
         let targetFrame    = scaledToFitRect(for: currentIndex, in: screen)
 
@@ -201,7 +209,7 @@ public struct PhotoViewerView: View {
         configuration.onWillDismiss?()
         showOverlay = false
 
-        let screen         = UIScreen.main.bounds
+        let screen         = containerRect
         let thumbnailFrame = sourceFrameProvider(currentIndex)
         // Start at the scaledToFit render rect so the switch from the interactive
         // scaledToFit viewer → scaledToFill frameHero is invisible (same pixels).
@@ -235,13 +243,12 @@ public struct PhotoViewerView: View {
                 guard abs(value.translation.height) > abs(value.translation.width) * 1.5 else { return }
                 if !isDragging { isDragging = true }
                 dragY = value.translation.height
-                let progress = min(abs(dragY) / (UIScreen.main.bounds.height / 2), 1)
-                bgOpacity = 1 - progress * 0.9
+                bgOpacity = 1 - dragProgress * 0.9
             }
             .onEnded { value in
                 guard isDragging else { return }
                 guard isAtMinZoom else { snapBack(); return }
-                let threshold = UIScreen.main.bounds.height * 50 / 667
+                let threshold = containerSize.height * 50 / 667
                 let past = abs(value.translation.height)             > threshold
                         || abs(value.predictedEndTranslation.height) > threshold * 2
                 past ? flyOff() : snapBack()
@@ -263,7 +270,7 @@ public struct PhotoViewerView: View {
 
         let capturedDragY  = dragY
         let capturedScale  = dragScale
-        let screen         = UIScreen.main.bounds
+        let screen         = containerRect
         let thumbnailFrame = sourceFrameProvider(currentIndex)
         let fitRect        = scaledToFitRect(for: currentIndex, in: screen)
 
@@ -299,9 +306,13 @@ public struct PhotoViewerView: View {
 
     // MARK: - Helpers
 
-    private var dragScale: CGFloat {
-        1 - min(abs(dragY) / (UIScreen.main.bounds.height / 2), 1) * 0.08
+    private var containerRect: CGRect { CGRect(origin: .zero, size: containerSize) }
+
+    private var dragProgress: CGFloat {
+        min(abs(dragY) / max(containerSize.height / 2, 1), 1)
     }
+
+    private var dragScale: CGFloat { 1 - dragProgress * 0.08 }
 
     // The rect (in global/screen coords) that a scaledToFit full-screen image
     // actually occupies. scaledToFill in this same rect == scaledToFit full-screen,

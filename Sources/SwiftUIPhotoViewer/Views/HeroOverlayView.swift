@@ -5,6 +5,7 @@ struct HeroOverlayView: View {
     let photos:        [any PhotoViewerPhoto]
     let currentIndex:  Int
     let configuration: PhotoViewerConfiguration
+    let captionMaximumHeight: CGFloat
     let onClose:       () -> Void
 
     var body: some View {
@@ -67,7 +68,7 @@ struct HeroOverlayView: View {
             if let custom = configuration.captionViewProvider?(photo) {
                 custom
             } else {
-                PhotoCaptionView(photo: photo)
+                PhotoCaptionView(photo: photo, maximumHeight: captionMaximumHeight)
                     .padding(.bottom, safeBottom)
             }
         }

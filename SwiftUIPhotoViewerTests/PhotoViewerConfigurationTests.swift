@@ -26,14 +26,6 @@ final class PhotoViewerConfigurationTests: XCTestCase {
         XCTAssertNil(PhotoViewerConfiguration().captionViewProvider)
     }
 
-    func testDefaultLoadingViewProviderIsNil() {
-        XCTAssertNil(PhotoViewerConfiguration().loadingViewProvider)
-    }
-
-    func testDefaultReferenceViewProviderIsNil() {
-        XCTAssertNil(PhotoViewerConfiguration().referenceViewProvider)
-    }
-
     func testDefaultMaximumZoomScaleProviderIsNil() {
         XCTAssertNil(PhotoViewerConfiguration().maximumZoomScaleProvider)
     }

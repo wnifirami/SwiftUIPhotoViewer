@@ -16,10 +16,6 @@ public struct PhotoViewerConfiguration {
     public var titleProvider: ((any PhotoViewerPhoto, Int, Int) -> String?)?
     /// Return a custom caption view, or nil for the built-in gradient caption.
     public var captionViewProvider: ((any PhotoViewerPhoto) -> AnyView?)?
-    /// Return a custom loading indicator, or nil for the built-in spinner.
-    public var loadingViewProvider: ((any PhotoViewerPhoto) -> AnyView?)?
-    /// The source UIView (thumbnail) to zoom from/back to on present/dismiss.
-    public var referenceViewProvider: ((any PhotoViewerPhoto) -> UIView?)?
     /// Per-photo maximum zoom scale. Nil → 3.0.
     public var maximumZoomScaleProvider: ((any PhotoViewerPhoto) -> CGFloat)?
     /// Return true if the long-press was handled (suppresses copy-to-pasteboard fallback).

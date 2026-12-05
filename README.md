@@ -54,7 +54,7 @@ It combines SwiftUI with UIKit's powerful scroll-view capabilities to deliver sm
 | 🖼️ Photo gallery | Navigate between multiple photos in a full-screen viewer. |
 | 🎞️ Animated GIFs | Display animated images using image data. |
 | 📝 Rich captions | Gradient caption overlays with attributed titles, summaries, and credits. |
-| 🎨 Customizable UI | Provide custom captions, titles, and loading indicators. |
+| 🎨 Customizable UI | Provide custom captions and titles. |
 | ⚙️ Lifecycle callbacks | Respond to navigation and dismissal events. |
 | 📦 Swift Package Manager | Integrate directly into your SwiftUI project. |
 | 🪶 Zero dependencies | Built entirely with SwiftUI and UIKit. |
@@ -260,17 +260,6 @@ configuration.captionViewProvider = { _ in
 }
 ```
 
-### Custom loading indicator
-
-```swift
-configuration.loadingViewProvider = { _ in
-    AnyView(
-        ProgressView()
-            .tint(.white)
-    )
-}
-```
-
 ### Custom title
 
 ```swift
@@ -313,7 +302,6 @@ configuration.onNavigate = { _, index in
 |---|---|---|
 | `titleProvider` | `(PhotoViewerPhoto, Int, Int) -> String?` | Overrides the navigation title. Defaults to "X of Y". |
 | `captionViewProvider` | `(PhotoViewerPhoto) -> AnyView?` | Replaces the built-in gradient caption. |
-| `loadingViewProvider` | `(PhotoViewerPhoto) -> AnyView?` | Replaces the default loading indicator. |
 | `maximumZoomScaleProvider` | `(PhotoViewerPhoto) -> CGFloat` | Configures the maximum zoom scale for each photo. Defaults to 3.0. |
 | `longPressHandler` | `(PhotoViewerPhoto) -> Bool` | Handles long-press gestures. Return `true` to suppress the default copy-to-pasteboard behavior. |
 
@@ -373,21 +361,17 @@ SwiftUIPhotoViewer/
 ├── Sources/
 │   └── SwiftUIPhotoViewer/
 │       ├── PhotoViewerView.swift
-│       ├── PhotoViewerModel.swift
 │       ├── PhotoViewerModifier.swift
 │       ├── Configuration/
 │       │   └── PhotoViewerConfiguration.swift
 │       ├── Models/
-│       │   ├── PhotoViewerPhoto.swift
-│       │   └── PhotoViewerDataSource.swift
+│       │   └── PhotoViewerPhoto.swift
 │       ├── Views/
 │       │   ├── ZoomableScrollView.swift
 │       │   ├── ZoomScrollView.swift
 │       │   ├── HeroOverlayView.swift
-│       │   ├── PhotoOverlayView.swift
 │       │   ├── PhotoCaptionView.swift
-│       │   ├── AttributedLabel.swift
-│       │   └── PhotoPageView.swift
+│       │   └── AttributedLabel.swift
 │       └── Helpers/
 │           └── Array+SafeSubscript.swift
 ├── Example/
@@ -428,7 +412,7 @@ No. It is built entirely using SwiftUI and UIKit.
 
 Yes. Provide animated image data through the `imageData` property of your photo model.
 
-### Can I customize the caption and loading indicator?
+### Can I customize the caption?
 
 Yes. Use `PhotoViewerConfiguration` to provide your own SwiftUI views.
 

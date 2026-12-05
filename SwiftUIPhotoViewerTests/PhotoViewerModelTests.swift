@@ -1,5 +1,5 @@
 import XCTest
-@testable import CustomizedPhotoViewer
+@testable import SwiftUIPhotoViewer
 
 @MainActor
 final class PhotoViewerModelTests: XCTestCase {

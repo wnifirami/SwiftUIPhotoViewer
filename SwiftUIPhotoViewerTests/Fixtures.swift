@@ -1,5 +1,5 @@
 import UIKit
-@testable import CustomizedPhotoViewer
+@testable import SwiftUIPhotoViewer
 
 // Minimal PhotoViewerPhoto implementation used across all test files.
 final class MockPhoto: PhotoViewerPhoto {

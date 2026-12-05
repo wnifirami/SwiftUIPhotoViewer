@@ -12,27 +12,27 @@
 			containerPortal = EA7F15672FB5FD410098A16A /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = EA7F156E2FB5FD410098A16A;
-			remoteInfo = CustomizedPhotoViewer;
+			remoteInfo = SwiftUIPhotoViewerDemo;
 		};
 		EA7F15872FB5FD420098A16A /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = EA7F15672FB5FD410098A16A /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = EA7F156E2FB5FD410098A16A;
-			remoteInfo = CustomizedPhotoViewer;
+			remoteInfo = SwiftUIPhotoViewerDemo;
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		EA7F156F2FB5FD410098A16A /* CustomizedPhotoViewer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CustomizedPhotoViewer.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		EA7F157C2FB5FD420098A16A /* CustomizedPhotoViewerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CustomizedPhotoViewerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		EA7F15862FB5FD420098A16A /* CustomizedPhotoViewerUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CustomizedPhotoViewerUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		EA7F156F2FB5FD410098A16A /* SwiftUIPhotoViewerDemo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SwiftUIPhotoViewerDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		EA7F157C2FB5FD420098A16A /* SwiftUIPhotoViewerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SwiftUIPhotoViewerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		EA7F15862FB5FD420098A16A /* SwiftUIPhotoViewerUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SwiftUIPhotoViewerUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		70484B94E0EA4B2E8066A8F45FB799B3 /* Sources/PhotoViewer */ = {
+		70484B94E0EA4B2E8066A8F45FB799B3 /* Sources/SwiftUIPhotoViewer */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = Sources/PhotoViewer;
+			path = Sources/SwiftUIPhotoViewer;
 			sourceTree = "<group>";
 		};
 		EA7F15712FB5FD410098A16A /* Example */ = {
@@ -40,14 +40,14 @@
 			path = Example;
 			sourceTree = "<group>";
 		};
-		EA7F157F2FB5FD420098A16A /* CustomizedPhotoViewerTests */ = {
+		EA7F157F2FB5FD420098A16A /* SwiftUIPhotoViewerTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = CustomizedPhotoViewerTests;
+			path = SwiftUIPhotoViewerTests;
 			sourceTree = "<group>";
 		};
-		EA7F15892FB5FD420098A16A /* CustomizedPhotoViewerUITests */ = {
+		EA7F15892FB5FD420098A16A /* SwiftUIPhotoViewerUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = CustomizedPhotoViewerUITests;
+			path = SwiftUIPhotoViewerUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -81,9 +81,9 @@
 			isa = PBXGroup;
 			children = (
 				EA7F15712FB5FD410098A16A /* Example */,
-				70484B94E0EA4B2E8066A8F45FB799B3 /* Sources/PhotoViewer */,
-				EA7F157F2FB5FD420098A16A /* CustomizedPhotoViewerTests */,
-				EA7F15892FB5FD420098A16A /* CustomizedPhotoViewerUITests */,
+				70484B94E0EA4B2E8066A8F45FB799B3 /* Sources/SwiftUIPhotoViewer */,
+				EA7F157F2FB5FD420098A16A /* SwiftUIPhotoViewerTests */,
+				EA7F15892FB5FD420098A16A /* SwiftUIPhotoViewerUITests */,
 				EA7F15702FB5FD410098A16A /* Products */,
 			);
 			sourceTree = "<group>";
@@ -91,9 +91,9 @@
 		EA7F15702FB5FD410098A16A /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				EA7F156F2FB5FD410098A16A /* CustomizedPhotoViewer.app */,
-				EA7F157C2FB5FD420098A16A /* CustomizedPhotoViewerTests.xctest */,
-				EA7F15862FB5FD420098A16A /* CustomizedPhotoViewerUITests.xctest */,
+				EA7F156F2FB5FD410098A16A /* SwiftUIPhotoViewerDemo.app */,
+				EA7F157C2FB5FD420098A16A /* SwiftUIPhotoViewerTests.xctest */,
+				EA7F15862FB5FD420098A16A /* SwiftUIPhotoViewerUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -101,9 +101,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		EA7F156E2FB5FD410098A16A /* CustomizedPhotoViewer */ = {
+		EA7F156E2FB5FD410098A16A /* SwiftUIPhotoViewerDemo */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = EA7F15902FB5FD420098A16A /* Build configuration list for PBXNativeTarget "CustomizedPhotoViewer" */;
+			buildConfigurationList = EA7F15902FB5FD420098A16A /* Build configuration list for PBXNativeTarget "SwiftUIPhotoViewerDemo" */;
 			buildPhases = (
 				EA7F156B2FB5FD410098A16A /* Sources */,
 				EA7F156C2FB5FD410098A16A /* Frameworks */,
@@ -114,19 +114,19 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				70484B94E0EA4B2E8066A8F45FB799B3 /* Sources/PhotoViewer */,
+				70484B94E0EA4B2E8066A8F45FB799B3 /* Sources/SwiftUIPhotoViewer */,
 				EA7F15712FB5FD410098A16A /* Example */,
 			);
-			name = CustomizedPhotoViewer;
+			name = SwiftUIPhotoViewerDemo;
 			packageProductDependencies = (
 			);
-			productName = CustomizedPhotoViewer;
-			productReference = EA7F156F2FB5FD410098A16A /* CustomizedPhotoViewer.app */;
+			productName = SwiftUIPhotoViewerDemo;
+			productReference = EA7F156F2FB5FD410098A16A /* SwiftUIPhotoViewerDemo.app */;
 			productType = "com.apple.product-type.application";
 		};
-		EA7F157B2FB5FD420098A16A /* CustomizedPhotoViewerTests */ = {
+		EA7F157B2FB5FD420098A16A /* SwiftUIPhotoViewerTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = EA7F15932FB5FD420098A16A /* Build configuration list for PBXNativeTarget "CustomizedPhotoViewerTests" */;
+			buildConfigurationList = EA7F15932FB5FD420098A16A /* Build configuration list for PBXNativeTarget "SwiftUIPhotoViewerTests" */;
 			buildPhases = (
 				EA7F15782FB5FD420098A16A /* Sources */,
 				EA7F15792FB5FD420098A16A /* Frameworks */,
@@ -138,18 +138,18 @@
 				EA7F157E2FB5FD420098A16A /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				EA7F157F2FB5FD420098A16A /* CustomizedPhotoViewerTests */,
+				EA7F157F2FB5FD420098A16A /* SwiftUIPhotoViewerTests */,
 			);
-			name = CustomizedPhotoViewerTests;
+			name = SwiftUIPhotoViewerTests;
 			packageProductDependencies = (
 			);
-			productName = CustomizedPhotoViewerTests;
-			productReference = EA7F157C2FB5FD420098A16A /* CustomizedPhotoViewerTests.xctest */;
+			productName = SwiftUIPhotoViewerTests;
+			productReference = EA7F157C2FB5FD420098A16A /* SwiftUIPhotoViewerTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
-		EA7F15852FB5FD420098A16A /* CustomizedPhotoViewerUITests */ = {
+		EA7F15852FB5FD420098A16A /* SwiftUIPhotoViewerUITests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = EA7F15962FB5FD420098A16A /* Build configuration list for PBXNativeTarget "CustomizedPhotoViewerUITests" */;
+			buildConfigurationList = EA7F15962FB5FD420098A16A /* Build configuration list for PBXNativeTarget "SwiftUIPhotoViewerUITests" */;
 			buildPhases = (
 				EA7F15822FB5FD420098A16A /* Sources */,
 				EA7F15832FB5FD420098A16A /* Frameworks */,
@@ -161,13 +161,13 @@
 				EA7F15882FB5FD420098A16A /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				EA7F15892FB5FD420098A16A /* CustomizedPhotoViewerUITests */,
+				EA7F15892FB5FD420098A16A /* SwiftUIPhotoViewerUITests */,
 			);
-			name = CustomizedPhotoViewerUITests;
+			name = SwiftUIPhotoViewerUITests;
 			packageProductDependencies = (
 			);
-			productName = CustomizedPhotoViewerUITests;
-			productReference = EA7F15862FB5FD420098A16A /* CustomizedPhotoViewerUITests.xctest */;
+			productName = SwiftUIPhotoViewerUITests;
+			productReference = EA7F15862FB5FD420098A16A /* SwiftUIPhotoViewerUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 /* End PBXNativeTarget section */
@@ -193,7 +193,7 @@
 					};
 				};
 			};
-			buildConfigurationList = EA7F156A2FB5FD410098A16A /* Build configuration list for PBXProject "CustomizedPhotoViewer" */;
+			buildConfigurationList = EA7F156A2FB5FD410098A16A /* Build configuration list for PBXProject "SwiftUIPhotoViewer" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -207,9 +207,9 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				EA7F156E2FB5FD410098A16A /* CustomizedPhotoViewer */,
-				EA7F157B2FB5FD420098A16A /* CustomizedPhotoViewerTests */,
-				EA7F15852FB5FD420098A16A /* CustomizedPhotoViewerUITests */,
+				EA7F156E2FB5FD410098A16A /* SwiftUIPhotoViewerDemo */,
+				EA7F157B2FB5FD420098A16A /* SwiftUIPhotoViewerTests */,
+				EA7F15852FB5FD420098A16A /* SwiftUIPhotoViewerUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -265,12 +265,12 @@
 /* Begin PBXTargetDependency section */
 		EA7F157E2FB5FD420098A16A /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = EA7F156E2FB5FD410098A16A /* CustomizedPhotoViewer */;
+			target = EA7F156E2FB5FD410098A16A /* SwiftUIPhotoViewerDemo */;
 			targetProxy = EA7F157D2FB5FD420098A16A /* PBXContainerItemProxy */;
 		};
 		EA7F15882FB5FD420098A16A /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = EA7F156E2FB5FD410098A16A /* CustomizedPhotoViewer */;
+			target = EA7F156E2FB5FD410098A16A /* SwiftUIPhotoViewerDemo */;
 			targetProxy = EA7F15872FB5FD420098A16A /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
@@ -414,7 +414,8 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.Rami.CustomizableSlider.CustomizedPhotoViewer;
+				PRODUCT_BUNDLE_IDENTIFIER = com.Rami.SwiftUIPhotoViewerDemo;
+				PRODUCT_MODULE_NAME = SwiftUIPhotoViewer;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -445,7 +446,8 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.Rami.CustomizableSlider.CustomizedPhotoViewer;
+				PRODUCT_BUNDLE_IDENTIFIER = com.Rami.SwiftUIPhotoViewerDemo;
+				PRODUCT_MODULE_NAME = SwiftUIPhotoViewer;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -466,7 +468,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.Rami.CustomizableSlider.CustomizedPhotoViewerTests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.Rami.SwiftUIPhotoViewerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -474,7 +476,7 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CustomizedPhotoViewer.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/CustomizedPhotoViewer";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SwiftUIPhotoViewerDemo.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/SwiftUIPhotoViewerDemo";
 			};
 			name = Debug;
 		};
@@ -487,7 +489,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.Rami.CustomizableSlider.CustomizedPhotoViewerTests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.Rami.SwiftUIPhotoViewerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -495,7 +497,7 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CustomizedPhotoViewer.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/CustomizedPhotoViewer";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SwiftUIPhotoViewerDemo.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/SwiftUIPhotoViewerDemo";
 			};
 			name = Release;
 		};
@@ -506,7 +508,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.Rami.CustomizableSlider.CustomizedPhotoViewerUITests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.Rami.SwiftUIPhotoViewerUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -514,7 +516,7 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = CustomizedPhotoViewer;
+				TEST_TARGET_NAME = SwiftUIPhotoViewerDemo;
 			};
 			name = Debug;
 		};
@@ -525,7 +527,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.Rami.CustomizableSlider.CustomizedPhotoViewerUITests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.Rami.SwiftUIPhotoViewerUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -533,14 +535,14 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = CustomizedPhotoViewer;
+				TEST_TARGET_NAME = SwiftUIPhotoViewerDemo;
 			};
 			name = Release;
 		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		EA7F156A2FB5FD410098A16A /* Build configuration list for PBXProject "CustomizedPhotoViewer" */ = {
+		EA7F156A2FB5FD410098A16A /* Build configuration list for PBXProject "SwiftUIPhotoViewer" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				EA7F158E2FB5FD420098A16A /* Debug */,
@@ -549,7 +551,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		EA7F15902FB5FD420098A16A /* Build configuration list for PBXNativeTarget "CustomizedPhotoViewer" */ = {
+		EA7F15902FB5FD420098A16A /* Build configuration list for PBXNativeTarget "SwiftUIPhotoViewerDemo" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				EA7F15912FB5FD420098A16A /* Debug */,
@@ -558,7 +560,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		EA7F15932FB5FD420098A16A /* Build configuration list for PBXNativeTarget "CustomizedPhotoViewerTests" */ = {
+		EA7F15932FB5FD420098A16A /* Build configuration list for PBXNativeTarget "SwiftUIPhotoViewerTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				EA7F15942FB5FD420098A16A /* Debug */,
@@ -567,7 +569,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		EA7F15962FB5FD420098A16A /* Build configuration list for PBXNativeTarget "CustomizedPhotoViewerUITests" */ = {
+		EA7F15962FB5FD420098A16A /* Build configuration list for PBXNativeTarget "SwiftUIPhotoViewerUITests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				EA7F15972FB5FD420098A16A /* Debug */,

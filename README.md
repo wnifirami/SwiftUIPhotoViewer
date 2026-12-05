@@ -1,4 +1,4 @@
-# CustomizablePhotoViewer
+# SwiftUIPhotoViewer
 
 A full-screen SwiftUI photo viewer with hero expand/collapse animation, pinch-to-zoom, and pan-to-dismiss.
 
@@ -40,17 +40,17 @@ A full-screen SwiftUI photo viewer with hero expand/collapse animation, pinch-to
 **Xcode:** File → Add Package Dependencies, paste the URL below, select *Up to Next Major Version* from `1.0.0`.
 
 ```
-https://github.com/wnifirami/CustomizablePhotoViewer-Swiftui.git
+https://github.com/wnifirami/SwiftUIPhotoViewer.git
 ```
 
 **Package.swift:**
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/wnifirami/CustomizablePhotoViewer-Swiftui.git", from: "1.0.0")
+    .package(url: "https://github.com/wnifirami/SwiftUIPhotoViewer.git", from: "1.0.0")
 ],
 targets: [
-    .target(name: "YourApp", dependencies: ["CustomizablePhotoViewer"])
+    .target(name: "YourApp", dependencies: ["SwiftUIPhotoViewer"])
 ]
 ```
 
@@ -60,7 +60,7 @@ targets: [
 
 ```swift
 import SwiftUI
-import CustomizablePhotoViewer
+import SwiftUIPhotoViewer
 
 // 1. Conform your photo model to PhotoViewerPhoto
 final class MyPhoto: PhotoViewerPhoto {
@@ -161,9 +161,9 @@ All properties have default implementations returning `nil` — only implement w
 ## Project structure
 
 ```
-CustomizablePhotoViewer/
-├── CustomizablePhotoViewer.xcodeproj/
-├── Sources/PhotoViewer/
+SwiftUIPhotoViewer/
+├── SwiftUIPhotoViewer.xcodeproj/
+├── Sources/SwiftUIPhotoViewer/
 │   ├── PhotoViewerView.swift              ← public entry point
 │   ├── PhotoViewerModel.swift             ← internal state
 │   ├── PhotoViewerModifier.swift          ← .photoViewer() View extension
@@ -195,7 +195,7 @@ CustomizablePhotoViewer/
 
 ## Running the example
 
-Open `CustomizedPhotoViewer.xcodeproj` in Xcode 15+, select the **CustomizedPhotoViewer** scheme, and run on an iOS 17+ simulator.
+Open `SwiftUIPhotoViewer.xcodeproj` in Xcode 15+, select the **SwiftUIPhotoViewerDemo** scheme, and run on an iOS 17+ simulator.
 
 ---
 

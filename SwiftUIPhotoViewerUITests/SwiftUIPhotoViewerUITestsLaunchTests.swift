@@ -1,13 +1,13 @@
 //
-//  CustomizedPhotoViewerUITestsLaunchTests.swift
-//  CustomizedPhotoViewerUITests
+//  SwiftUIPhotoViewerUITestsLaunchTests.swift
+//  SwiftUIPhotoViewerUITests
 //
 //  Created by Rami Ounifi on 14.05.26.
 //
 
 import XCTest
 
-final class CustomizedPhotoViewerUITestsLaunchTests: XCTestCase {
+final class SwiftUIPhotoViewerUITestsLaunchTests: XCTestCase {
 
     override class var runsForEachTargetApplicationUIConfiguration: Bool {
         true

@@ -65,4 +65,49 @@ final class PhotoViewerPhotoTests: XCTestCase {
         let photo = MockPhoto()
         XCTAssertTrue(photo === photo)
     }
+
+    // MARK: - Stable identifier
+
+    func testDefaultStableIdentifierIsStableForSameInstance() {
+        let photo = MockPhoto()
+        XCTAssertEqual(photo.stableIdentifier, photo.stableIdentifier)
+    }
+
+    func testDefaultStableIdentifierIsObjectIdentifier() {
+        let photo = MockPhoto()
+        XCTAssertEqual(photo.stableIdentifier, AnyHashable(ObjectIdentifier(photo)))
+    }
+
+    func testDefaultStableIdentifierDiffersAcrossInstances() {
+        let first  = MockPhoto()
+        let second = MockPhoto()
+        XCTAssertNotEqual(first.stableIdentifier, second.stableIdentifier)
+    }
+
+    func testIdentifiableConformerUsesItsOwnID() {
+        let photo = IdentifiableMockPhoto(id: "kitchen")
+        XCTAssertEqual(photo.stableIdentifier, AnyHashable("kitchen"))
+    }
+
+    func testIdentifiableConformersWithSameIDShareStableIdentifier() {
+        let first  = IdentifiableMockPhoto(id: "kitchen")
+        let second = IdentifiableMockPhoto(id: "kitchen")
+        XCTAssertEqual(first.stableIdentifier, second.stableIdentifier)
+    }
+
+    func testStableIdentifierWorksThroughExistential() {
+        let photo: any PhotoViewerPhoto = IdentifiableMockPhoto(id: "kitchen")
+        XCTAssertEqual(photo.stableIdentifier, AnyHashable("kitchen"))
+    }
+
+    // MARK: - Accessibility label
+
+    func testDefaultViewerAccessibilityLabelIsNil() {
+        XCTAssertNil(MockPhoto().viewerAccessibilityLabel)
+    }
+
+    func testCustomViewerAccessibilityLabelIsReturned() {
+        let photo: any PhotoViewerPhoto = IdentifiableMockPhoto(id: "kitchen", viewerAccessibilityLabel: "Modern kitchen")
+        XCTAssertEqual(photo.viewerAccessibilityLabel, "Modern kitchen")
+    }
 }

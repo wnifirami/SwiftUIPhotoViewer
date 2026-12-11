@@ -8,6 +8,8 @@ struct HeroOverlayView: View {
     let captionMaximumHeight: CGFloat
     let onClose:       () -> Void
 
+    @Environment(\.layoutDirection) private var layoutDirection
+
     var body: some View {
         VStack(spacing: 0) {
             topBar
@@ -27,7 +29,8 @@ struct HeroOverlayView: View {
             Spacer()
             Color.clear.frame(width: 44, height: 44)
         }
-        .padding(.horizontal, 12)
+        .padding(.leading,  12 + safeLeading)
+        .padding(.trailing, 12 + safeTrailing)
         .padding(.top, safeTop + 4)
         .padding(.bottom, 12)
         .background(
@@ -45,7 +48,12 @@ struct HeroOverlayView: View {
                 .frame(width: 34, height: 34)
                 .background(Color.black.opacity(0.45))
                 .clipShape(Circle())
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
         }
+        // Negative padding keeps the 34pt visual layout while the hit target stays 44pt.
+        .padding(.horizontal, -5)
+        .accessibilityLabel("Close")
     }
 
     private var titleLabel: some View {
@@ -67,8 +75,13 @@ struct HeroOverlayView: View {
         if let photo = photos[safe: currentIndex] {
             if let custom = configuration.captionViewProvider?(photo) {
                 custom
+                    .padding(.leading,  safeLeading)
+                    .padding(.trailing, safeTrailing)
             } else {
-                PhotoCaptionView(photo: photo, maximumHeight: captionMaximumHeight)
+                PhotoCaptionView(photo: photo,
+                                 maximumHeight: captionMaximumHeight,
+                                 leadingInset: safeLeading,
+                                 trailingInset: safeTrailing)
                     .padding(.bottom, safeBottom)
             }
         }
@@ -76,17 +89,22 @@ struct HeroOverlayView: View {
 
     // MARK: Safe area
 
-    private var safeTop: CGFloat {
+    // The overlay ignores the safe area so its gradients run edge to edge;
+    // the window's insets then place the controls clear of the notch and home indicator.
+    private var windowSafeAreaInsets: UIEdgeInsets? {
         UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
             .first?.windows.first(where: \.isKeyWindow)?
-            .safeAreaInsets.top ?? 47
+            .safeAreaInsets
     }
 
-    private var safeBottom: CGFloat {
-        UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-            .first?.windows.first(where: \.isKeyWindow)?
-            .safeAreaInsets.bottom ?? 34
+    private var safeTop:      CGFloat { windowSafeAreaInsets?.top    ?? 47 }
+    private var safeBottom:   CGFloat { windowSafeAreaInsets?.bottom ?? 34 }
+    private var safeLeading: CGFloat {
+        (layoutDirection == .leftToRight ? windowSafeAreaInsets?.left : windowSafeAreaInsets?.right) ?? 0
+    }
+
+    private var safeTrailing: CGFloat {
+        (layoutDirection == .leftToRight ? windowSafeAreaInsets?.right : windowSafeAreaInsets?.left) ?? 0
     }
 }

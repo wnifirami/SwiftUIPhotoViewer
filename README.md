@@ -56,6 +56,7 @@ It combines SwiftUI with UIKit's powerful scroll-view capabilities to deliver sm
 | 📝 Rich captions | Gradient caption overlays with attributed titles, summaries, and credits. |
 | 🎨 Customizable UI | Provide custom captions and titles. |
 | ⚙️ Lifecycle callbacks | Respond to navigation and dismissal events. |
+| ♿️ Accessibility | VoiceOver labels, swipe-to-page, escape-to-dismiss, named zoom actions, Reduce Motion cross-fade. |
 | 📦 Swift Package Manager | Integrate directly into your SwiftUI project. |
 | 🪶 Zero dependencies | Built entirely with SwiftUI and UIKit. |
 
@@ -183,6 +184,23 @@ In this integration example:
 
 See the included example application for a complete gallery implementation.
 
+### Identity-based source frames
+
+If `photos` can change while the viewer is open (insertions, reordering), look up thumbnail frames by photo identity instead of index. The viewer stays on the same photo and dismisses to that photo's thumbnail.
+
+```swift
+PhotoViewerView(
+    photos: photos,
+    openIndex: $openIndex,
+    sourceFrameForPhotoID: { photoID in
+        thumbnailFrames[photoID] ?? .zero
+    },
+    currentVisibleIndex: $currentIndex
+)
+```
+
+The identifier is `AnyHashable(photo.id)` when your photo class conforms to `Identifiable`, otherwise `AnyHashable(ObjectIdentifier(photo))`. Returning `.zero` (no thumbnail on screen) makes the viewer fade and scale instead of flying to a thumbnail.
+
 ### Simple presentation without hero animations
 
 If you don't need thumbnail-to-fullscreen transitions, use the built-in SwiftUI view modifier:
@@ -286,6 +304,26 @@ configuration.onNavigate = { _, index in
 
 ## API Reference
 
+### PhotoViewerView parameters
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `photos` | `[any PhotoViewerPhoto]` | — | Photos to display (required). |
+| `openIndex` | `Binding<Int?>` | — | Index of the photo to open; set to `nil` on dismissal. |
+| `sourceFrameProvider` | `(Int) -> CGRect` | — | Thumbnail frame by index, in global coordinates. Use this **or** `sourceFrameForPhotoID`. |
+| `sourceFrameForPhotoID` | `(AnyHashable) -> CGRect` | — | Thumbnail frame by photo identity. Re-queried at dismissal. |
+| `configuration` | `PhotoViewerConfiguration` | `.init()` | Callbacks and overrides. |
+| `currentVisibleIndex` | `Binding<Int>` | — | Index of the photo currently shown. |
+
+### Accessibility
+
+- The photo is a single VoiceOver element labelled with `viewerAccessibilityLabel`, or "Photo X of Y" when `nil`.
+- Swipe up / down (adjustable) moves to the next / previous photo and announces the position.
+- The two-finger scrub (escape) gesture dismisses the viewer.
+- Named actions: "Zoom in" / "Reset zoom", plus "Photo options" when `longPressHandler` is set.
+- While VoiceOver is running, tapping the photo no longer hides the overlay. The close button has a 44 pt hit target and the label "Close".
+- With Reduce Motion enabled, the hero spring is replaced by a short cross-fade.
+
 ### PhotoViewerConfiguration
 
 #### Lifecycle callbacks
@@ -294,7 +332,7 @@ configuration.onNavigate = { _, index in
 |---|---|---|
 | `onWillDismiss` | `() -> Void` | Called before the dismissal animation begins. |
 | `onDidDismiss` | `() -> Void` | Called after the viewer has been removed. |
-| `onNavigate` | `(PhotoViewerPhoto, Int) -> Void` | Called when the viewer navigates to another photo. |
+| `onNavigate` | `(PhotoViewerPhoto, Int) -> Void` | Called when the visible photo changes, including when the open photo is removed and its neighbour takes its place. Not called when only the index shifts (e.g. a photo before the current one is removed). |
 
 #### Appearance and behavior
 
@@ -323,6 +361,8 @@ public protocol PhotoViewerPhoto: AnyObject {
     var attributedCaptionSummary: NSAttributedString? { get }
 
     var attributedCaptionCredit: NSAttributedString? { get }
+
+    var viewerAccessibilityLabel: String? { get }
 }
 ```
 
@@ -334,8 +374,11 @@ public protocol PhotoViewerPhoto: AnyObject {
 | `attributedCaptionTitle` | Attributed caption title. |
 | `attributedCaptionSummary` | Attributed caption description. |
 | `attributedCaptionCredit` | Attributed photo credit. |
+| `viewerAccessibilityLabel` | VoiceOver description. `nil` → "Photo X of Y". |
 
 All properties have default implementations returning `nil`.
+
+Conform your class to `Identifiable` to give photos a stable identity across instances; otherwise object identity is used.
 
 Implement only the properties needed by your application.
 
@@ -365,7 +408,10 @@ SwiftUIPhotoViewer/
 │       ├── Configuration/
 │       │   └── PhotoViewerConfiguration.swift
 │       ├── Models/
-│       │   └── PhotoViewerPhoto.swift
+│       │   ├── PhotoViewerPhoto.swift
+│       │   ├── PhotoViewerPhoto+StableIdentifier.swift
+│       │   ├── ZoomAction.swift
+│       │   └── ZoomRequest.swift
 │       ├── Views/
 │       │   ├── ZoomableScrollView.swift
 │       │   ├── ZoomScrollView.swift
@@ -373,7 +419,10 @@ SwiftUIPhotoViewer/
 │       │   ├── PhotoCaptionView.swift
 │       │   └── AttributedLabel.swift
 │       └── Helpers/
-│           └── Array+SafeSubscript.swift
+│           ├── Array+SafeSubscript.swift
+│           ├── HeroGeometry.swift
+│           ├── PhotoAccessibilityText.swift
+│           └── PhotoIndexResolver.swift
 ├── Example/
 │   ├── ExampleApp.swift
 │   ├── ContentView.swift

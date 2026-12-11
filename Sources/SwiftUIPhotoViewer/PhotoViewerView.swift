@@ -6,15 +6,24 @@ public struct PhotoViewerView: View {
 
     let photos:              [any PhotoViewerPhoto]
     @Binding var openIndex:  Int?
-    var sourceFrameProvider: (Int) -> CGRect
+    var sourceFrameResolver: (AnyHashable?, Int) -> CGRect
     var configuration:       PhotoViewerConfiguration = .init()
     @Binding var currentVisibleIndex: Int
+    // Built in init, not body: drag frames re-run body but never init.
+    let pageIndex: PhotoPageIndex
+
+    // MARK: Environment
+
+    @Environment(\.accessibilityReduceMotion)     private var reducesMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverEnabled
 
     // MARK: Private state
 
-    @State private var currentIndex: Int
+    @State private var currentPageKey: AnyHashable?
+    @State private var lastKnownIndex: Int
 
     @State private var bgOpacity:    Double  = 0
+    @State private var heroOpacity:  Double
     @State private var showOverlay:  Bool    = false
     @State private var isFramePhase: Bool
     @State private var heroFrame:    CGRect
@@ -22,28 +31,66 @@ public struct PhotoViewerView: View {
     @State private var isAtMinZoom:  Bool    = true
     @State private var dragY:        CGFloat = 0
     @State private var containerSize: CGSize = .zero
+    @State private var zoomRequest:   ZoomRequest?
+    @State private var zoomRequestSequence: Int = 0
+    // Decoding in body would hand ZoomableScrollView a new image each update, resetting zoom.
+    @State private var decodedImages = DecodedImageCache()
 
     // MARK: Init
 
+    /// Creates a viewer whose hero transition frames are looked up by photo index.
     public init(photos:              [any PhotoViewerPhoto],
                 openIndex:           Binding<Int?>,
                 sourceFrameProvider: @escaping (Int) -> CGRect,
                 configuration:       PhotoViewerConfiguration = .init(),
                 currentVisibleIndex: Binding<Int>) {
+        self.init(photos:              photos,
+                  openIndex:           openIndex,
+                  sourceFrameResolver: { _, index in sourceFrameProvider(index) },
+                  configuration:       configuration,
+                  currentVisibleIndex: currentVisibleIndex)
+    }
+
+    /// Creates a viewer whose hero transition frames are looked up by photo identity.
+    ///
+    /// The identifier is the photo's `id` when it conforms to `Identifiable`,
+    /// otherwise `AnyHashable(ObjectIdentifier(photo))`. Return `.zero` when no
+    /// thumbnail is on screen: the viewer then fades and scales instead of flying.
+    public init(photos:                [any PhotoViewerPhoto],
+                openIndex:             Binding<Int?>,
+                sourceFrameForPhotoID: @escaping (AnyHashable) -> CGRect,
+                configuration:         PhotoViewerConfiguration = .init(),
+                currentVisibleIndex:   Binding<Int>) {
+        self.init(photos:              photos,
+                  openIndex:           openIndex,
+                  sourceFrameResolver: { identifier, _ in identifier.map(sourceFrameForPhotoID) ?? .zero },
+                  configuration:       configuration,
+                  currentVisibleIndex: currentVisibleIndex)
+    }
+
+    init(photos:              [any PhotoViewerPhoto],
+         openIndex:           Binding<Int?>,
+         sourceFrameResolver: @escaping (AnyHashable?, Int) -> CGRect,
+         configuration:       PhotoViewerConfiguration,
+         currentVisibleIndex: Binding<Int>) {
 
         self.photos               = photos
         self._openIndex           = openIndex
-        self.sourceFrameProvider  = sourceFrameProvider
+        self.sourceFrameResolver  = sourceFrameResolver
         self.configuration        = configuration
         self._currentVisibleIndex = currentVisibleIndex
 
         let initialIndex = openIndex.wrappedValue ?? 0
-        _currentIndex = State(wrappedValue: initialIndex)
+        let pageIndex    = PhotoPageIndex(identifiers: photos.map(\.stableIdentifier))
+        self.pageIndex   = pageIndex
+        _currentPageKey  = State(wrappedValue: pageIndex.key(at: initialIndex))
+        _lastKnownIndex  = State(wrappedValue: initialIndex)
 
         // Seed hero at the thumbnail frame so the very first rendered frame
         // already shows the image at thumbnail position — seamless hand-off.
-        let thumbnailFrame = sourceFrameProvider(initialIndex)
+        let thumbnailFrame = sourceFrameResolver(photos[safe: initialIndex]?.stableIdentifier, initialIndex)
         _heroFrame    = State(wrappedValue: thumbnailFrame)
+        _heroOpacity  = State(wrappedValue: HeroGeometry.isUsableSourceFrame(thumbnailFrame) ? 1 : 0)
         _isFramePhase = State(wrappedValue: true)
     }
 
@@ -66,11 +113,29 @@ public struct PhotoViewerView: View {
                 .opacity(showOverlay ? 1 : 0)
                 .allowsHitTesting(showOverlay)
             }
+            .accessibilityElement(children: .contain)
+            .accessibilityAddTraits(.isModal)
+            .accessibilityAction(.escape) {
+                guard !isFramePhase else { return }
+                close()
+            }
             .onAppear {
                 containerSize = geometry.size
                 animateIn(in: CGRect(origin: .zero, size: geometry.size))
             }
-            .onChange(of: geometry.size) { _, newSize in containerSize = newSize }
+            .onChange(of: geometry.size) { _, newSize in
+                containerSize = newSize
+                guard !isFramePhase, !isDragging else { return }
+                var noAnim = Transaction()
+                noAnim.disablesAnimations = true
+                withTransaction(noAnim) {
+                    heroFrame = scaledToFitRect(for: currentIndex, in: CGRect(origin: .zero, size: newSize))
+                }
+            }
+            .onChange(of: isVoiceOverEnabled) { _, isEnabled in
+                guard isEnabled, !isFramePhase else { return }
+                showOverlay = true
+            }
         }
         .ignoresSafeArea()
         .statusBar(hidden: true)
@@ -96,6 +161,8 @@ public struct PhotoViewerView: View {
             // the scaledToFill thumbnail at the start and end of each animation.
             if isFramePhase {
                 frameHero
+                    .opacity(heroOpacity)
+                    .accessibilityHidden(true)
                     .transition(.identity)
             }
 
@@ -104,6 +171,7 @@ public struct PhotoViewerView: View {
                 heroImage
                     .offset(y: dragY)
                     .scaleEffect(dragScale, anchor: .center)
+                    .accessibilityHidden(true)
                     .transition(.identity)
             }
         }
@@ -136,40 +204,123 @@ public struct PhotoViewerView: View {
     }
 
     private var interactivePages: some View {
-        TabView(selection: $currentIndex) {
-            ForEach(photos.indices, id: \.self) { index in
+        TabView(selection: selectedPageKey) {
+            ForEach(pageIndex.pages) { page in
+                let index   = page.index
+                let pageKey = page.key
                 ZStack {
                     Color.clear
                     if let image = image(at: index) {
                         ZoomableScrollView(
                             image: image,
                             maximumZoomScale: configuration.maximumZoomScaleProvider?(photos[index]) ?? 3.0,
-                            isCurrentPage: index == currentIndex,
-                            isAtMinimumZoom: zoomBinding(for: index),
+                            isCurrentPage: pageKey == resolvedPageKey,
+                            isAtMinimumZoom: zoomBinding(for: pageKey),
                             onSingleTap: {
+                                guard !isVoiceOverEnabled else { return }
                                 withAnimation(.easeInOut(duration: 0.2)) { showOverlay.toggle() }
                             },
-                            onLongPress: { handleLongPress(photos[index]) }
+                            onLongPress: { handleLongPress(photos[index]) },
+                            zoomRequest: zoomRequest?.pageKey == pageKey ? zoomRequest : nil
                         )
                     }
                 }
-                .tag(index)
+                // Page content otherwise insets to the safe area, so the photo would
+                // fit a smaller rect than the full-screen hero frame it hands off from.
+                .ignoresSafeArea()
+                .tag(Optional(pageKey))
             }
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
+        // The paging collection view keeps a stale vertical offset (half the
+        // bottom safe-area inset) after rotation; rebuilding it on an aspect flip avoids that.
+        .id(PagerLayoutKey(containerSize: containerSize))
         .ignoresSafeArea()
-        .onChange(of: currentIndex) { _, newIndex in
-            isAtMinZoom         = true
-            currentVisibleIndex = newIndex
-            if let photo = photos[safe: newIndex] { configuration.onNavigate?(photo, newIndex) }
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isImage)
+        .accessibilityLabel(currentAccessibilityLabel)
+        .accessibilityValue(currentAccessibilityValue)
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: showAdjacentPhoto(offset: 1)
+            case .decrement: showAdjacentPhoto(offset: -1)
+            @unknown default: break
+            }
         }
+        .accessibilityActions {
+            if isAtMinZoom {
+                Button("Zoom in") { requestZoom(.zoomIn) }
+            } else {
+                Button("Reset zoom") { requestZoom(.reset) }
+            }
+            if configuration.longPressHandler != nil, let photo = photos[safe: currentIndex] {
+                Button("Photo options") { handleLongPress(photo) }
+            }
+        }
+        .onChange(of: resolvedPageKey) { _, _ in
+            let index = currentIndex
+            isAtMinZoom         = true
+            zoomRequest         = nil
+            lastKnownIndex      = index
+            currentVisibleIndex = index
+            if let photo = photos[safe: index] { configuration.onNavigate?(photo, index) }
+        }
+        .onChange(of: currentIndex) { _, newIndex in
+            lastKnownIndex      = newIndex
+            currentVisibleIndex = newIndex
+        }
+        .onChange(of: pageIndex) { _, newPageIndex in
+            if currentPageKey != resolvedPageKey { currentPageKey = resolvedPageKey }
+            decodedImages.removeAll(except: Set(newPageIndex.pages.map(\.key)))
+        }
+    }
+
+    // MARK: - Accessibility
+
+    private var currentAccessibilityLabel: String {
+        PhotoAccessibilityText.label(customLabel: photos[safe: currentIndex]?.viewerAccessibilityLabel,
+                                     index: currentIndex,
+                                     count: photos.count)
+    }
+
+    private var currentAccessibilityValue: String {
+        PhotoAccessibilityText.value(customLabel: photos[safe: currentIndex]?.viewerAccessibilityLabel,
+                                     index: currentIndex,
+                                     count: photos.count)
+    }
+
+    private func showAdjacentPhoto(offset: Int) {
+        guard let targetIndex = PhotoIndexResolver.adjacentIndex(from: currentIndex, offset: offset, count: pageIndex.count),
+              let targetKey   = pageIndex.key(at: targetIndex) else { return }
+        currentPageKey = targetKey
+        let announcement = PhotoAccessibilityText.announcement(
+            customLabel: photos[safe: targetIndex]?.viewerAccessibilityLabel,
+            index: targetIndex,
+            count: photos.count)
+        AccessibilityNotification.Announcement(announcement).post()
+    }
+
+    private func requestZoom(_ action: ZoomAction) {
+        guard let resolvedPageKey else { return }
+        zoomRequestSequence += 1
+        zoomRequest = ZoomRequest(action: action, pageKey: resolvedPageKey, sequence: zoomRequestSequence)
     }
 
     // MARK: - Open animation
 
     private func animateIn(in screen: CGRect) {
-        let thumbnailFrame = sourceFrameProvider(currentIndex)
+        let thumbnailFrame = sourceFrame(at: currentIndex)
         let targetFrame    = scaledToFitRect(for: currentIndex, in: screen)
+        let hasSourceFrame = HeroGeometry.isUsableSourceFrame(thumbnailFrame)
+        let startFrame: CGRect
+        if reducesMotion {
+            startFrame = targetFrame
+        } else if hasSourceFrame {
+            startFrame = thumbnailFrame
+        } else {
+            startFrame = HeroGeometry.collapsedFrame(from: targetFrame)
+        }
+        let startOpacity: Double = (hasSourceFrame && !reducesMotion) ? 1 : 0
 
         // Pin to thumbnail instantly so the first rendered frame already has the
         // correct starting position (guards against onAppear firing before @State
@@ -177,7 +328,8 @@ public struct PhotoViewerView: View {
         var noAnim = Transaction()
         noAnim.disablesAnimations = true
         withTransaction(noAnim) {
-            heroFrame    = thumbnailFrame
+            heroFrame    = startFrame
+            heroOpacity  = startOpacity
             bgOpacity    = 0
             isFramePhase = true
             isDragging   = false
@@ -186,9 +338,10 @@ public struct PhotoViewerView: View {
         // Expand from thumbnail frame to the natural scaledToFit render rect.
         // Using the animation's completion callback (iOS 17+) so the interactive
         // phase is revealed only after the spring fully settles.
-        withAnimation(.spring(response: 0.42, dampingFraction: 0.92)) {
-            heroFrame = targetFrame
-            bgOpacity = 1
+        withAnimation(heroAnimation) {
+            heroFrame   = targetFrame
+            heroOpacity = 1
+            bgOpacity   = 1
         } completion: {
             var noAnim = Transaction()
             noAnim.disablesAnimations = true
@@ -209,11 +362,10 @@ public struct PhotoViewerView: View {
         configuration.onWillDismiss?()
         showOverlay = false
 
-        let screen         = containerRect
-        let thumbnailFrame = sourceFrameProvider(currentIndex)
+        let screen     = containerRect
         // Start at the scaledToFit render rect so the switch from the interactive
         // scaledToFit viewer → scaledToFill frameHero is invisible (same pixels).
-        let startFrame     = scaledToFitRect(for: currentIndex, in: screen)
+        let startFrame = scaledToFitRect(for: currentIndex, in: screen)
 
         var noAnim = Transaction()
         noAnim.disablesAnimations = true
@@ -222,13 +374,40 @@ public struct PhotoViewerView: View {
             isDragging   = false
             dragY        = 0
             heroFrame    = startFrame
+            heroOpacity  = 1
         }
 
-        withAnimation(.spring(response: 0.42, dampingFraction: 0.92)) {
-            heroFrame = thumbnailFrame
-            bgOpacity = 0
+        animateOut(from: startFrame)
+    }
+
+    // Source frame is re-queried at dismiss time: the photo list or the
+    // thumbnail layout may have changed while the viewer was open.
+    private func animateOut(from startFrame: CGRect) {
+        let thumbnailFrame = sourceFrame(at: currentIndex)
+        let completionDelay: Double
+
+        if reducesMotion {
+            withAnimation(heroAnimation) {
+                heroOpacity = 0
+                bgOpacity   = 0
+            }
+            completionDelay = 0.22
+        } else if HeroGeometry.isUsableSourceFrame(thumbnailFrame) {
+            withAnimation(heroAnimation) {
+                heroFrame = thumbnailFrame
+                bgOpacity = 0
+            }
+            completionDelay = 0.48
+        } else {
+            withAnimation(heroAnimation) {
+                heroFrame   = HeroGeometry.collapsedFrame(from: startFrame)
+                heroOpacity = 0
+                bgOpacity   = 0
+            }
+            completionDelay = 0.48
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.48) {
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + completionDelay) {
             openIndex = nil
             configuration.onDidDismiss?()
         }
@@ -268,11 +447,10 @@ public struct PhotoViewerView: View {
         configuration.onWillDismiss?()
         showOverlay = false
 
-        let capturedDragY  = dragY
-        let capturedScale  = dragScale
-        let screen         = containerRect
-        let thumbnailFrame = sourceFrameProvider(currentIndex)
-        let fitRect        = scaledToFitRect(for: currentIndex, in: screen)
+        let capturedDragY = dragY
+        let capturedScale = dragScale
+        let screen        = containerRect
+        let fitRect       = scaledToFitRect(for: currentIndex, in: screen)
 
         // Place frameHero at the position the drag hero occupied so the
         // switch from scaledToFit drag hero → scaledToFill frameHero is seamless.
@@ -290,23 +468,38 @@ public struct PhotoViewerView: View {
         withTransaction(noAnim) {
             isFramePhase = true
             heroFrame    = startFrame
+            heroOpacity  = 1
             isDragging   = false
             dragY        = 0
         }
 
-        withAnimation(.spring(response: 0.42, dampingFraction: 0.92)) {
-            heroFrame = thumbnailFrame
-            bgOpacity = 0
-        }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.48) {
-            openIndex = nil
-            configuration.onDidDismiss?()
-        }
+        animateOut(from: startFrame)
     }
 
     // MARK: - Helpers
 
     private var containerRect: CGRect { CGRect(origin: .zero, size: containerSize) }
+
+    // Resolved on read so a removed current photo never leaves the selection
+    // pointing at a missing page, even for the render before onChange runs.
+    private var resolvedPageKey: AnyHashable? {
+        pageIndex.resolvedKey(for: currentPageKey, fallbackIndex: lastKnownIndex)
+    }
+
+    private var selectedPageKey: Binding<AnyHashable?> {
+        Binding(
+            get: { resolvedPageKey },
+            set: { currentPageKey = $0 }
+        )
+    }
+
+    private var currentIndex: Int {
+        pageIndex.index(of: currentPageKey, fallbackIndex: lastKnownIndex)
+    }
+
+    private var heroAnimation: Animation {
+        reducesMotion ? .easeInOut(duration: 0.2) : .spring(response: 0.42, dampingFraction: 0.92)
+    }
 
     private var dragProgress: CGFloat {
         min(abs(dragY) / max(containerSize.height / 2, 1), 1)
@@ -314,30 +507,27 @@ public struct PhotoViewerView: View {
 
     private var dragScale: CGFloat { 1 - dragProgress * 0.08 }
 
-    // The rect (in global/screen coords) that a scaledToFit full-screen image
-    // actually occupies. scaledToFill in this same rect == scaledToFit full-screen,
-    // so switching between the two modes at this rect is invisible.
+    private func sourceFrame(at index: Int) -> CGRect {
+        sourceFrameResolver(photos[safe: index]?.stableIdentifier, index)
+    }
+
     private func scaledToFitRect(for index: Int, in screen: CGRect) -> CGRect {
-        guard let image = image(at: index),
-              image.size.width > 0, image.size.height > 0 else { return screen }
-        let aspect      = image.size.width / image.size.height
-        let renderedHeight = min(screen.width / aspect, screen.height)
-        let renderedWidth  = min(screen.height * aspect, screen.width)
-        return CGRect(x: (screen.width  - renderedWidth)  / 2,
-                      y: (screen.height - renderedHeight) / 2,
-                      width:  renderedWidth,
-                      height: renderedHeight)
+        HeroGeometry.scaledToFitRect(imageSize: image(at: index)?.size, in: screen)
     }
 
     private func image(at index: Int) -> UIImage? {
         guard let photo = photos[safe: index] else { return nil }
-        return photo.imageData.flatMap { UIImage(data: $0) } ?? photo.image ?? photo.placeholderImage
+        if let data = photo.imageData,
+           let decoded = decodedImages.image(for: pageIndex.key(at: index) ?? AnyHashable(index), data: data) {
+            return decoded
+        }
+        return photo.image ?? photo.placeholderImage
     }
 
-    private func zoomBinding(for index: Int) -> Binding<Bool> {
+    private func zoomBinding(for pageKey: AnyHashable) -> Binding<Bool> {
         Binding(
-            get: { index == currentIndex ? isAtMinZoom : true },
-            set: { if index == currentIndex { isAtMinZoom = $0 } }
+            get: { pageKey == resolvedPageKey ? isAtMinZoom : true },
+            set: { if pageKey == resolvedPageKey { isAtMinZoom = $0 } }
         )
     }
 

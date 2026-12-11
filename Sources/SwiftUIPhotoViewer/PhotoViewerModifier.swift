@@ -14,11 +14,11 @@ private struct PhotoViewerModifier: ViewModifier {
             content
             if openIndex != nil {
                 PhotoViewerView(
-                    photos:              photos,
-                    openIndex:           $openIndex,
-                    sourceFrameProvider: { _ in .zero },
-                    configuration:       configuration,
-                    currentVisibleIndex: $currentViewerIndex
+                    photos:                photos,
+                    openIndex:             $openIndex,
+                    sourceFrameForPhotoID: { _ in .zero },
+                    configuration:         configuration,
+                    currentVisibleIndex:   $currentViewerIndex
                 )
                 .zIndex(1000)
                 .transition(.opacity)

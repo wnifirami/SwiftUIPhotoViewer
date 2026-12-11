@@ -8,6 +8,7 @@ struct ZoomableScrollView: UIViewRepresentable {
     @Binding var isAtMinimumZoom: Bool
     var onSingleTap: (() -> Void)?
     var onLongPress: (() -> Void)?
+    var zoomRequest: ZoomRequest?
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
@@ -60,6 +61,10 @@ struct ZoomableScrollView: UIViewRepresentable {
         if !isCurrentPage, scrollView.zoomScale > scrollView.minimumZoomScale + 0.01 {
             context.coordinator.resetZoom()
         }
+        if let zoomRequest, zoomRequest.sequence != context.coordinator.lastHandledZoomSequence {
+            context.coordinator.lastHandledZoomSequence = zoomRequest.sequence
+            context.coordinator.perform(zoomRequest.action)
+        }
     }
 
     // MARK: - Coordinator
@@ -69,8 +74,13 @@ struct ZoomableScrollView: UIViewRepresentable {
         weak var scrollView: ZoomScrollView?
         weak var imageView:  UIImageView?
         weak var doubleTapGestureRecognizer: UITapGestureRecognizer?
+        var lastHandledZoomSequence: Int?
 
-        init(_ parent: ZoomableScrollView) { self.parent = parent }
+        // A recreated page must not replay a request issued before it existed.
+        init(_ parent: ZoomableScrollView) {
+            self.parent = parent
+            self.lastHandledZoomSequence = parent.zoomRequest?.sequence
+        }
 
         func resetZoom() {
             guard let scrollView, let imageView, let image = imageView.image else { return }
@@ -78,24 +88,41 @@ struct ZoomableScrollView: UIViewRepresentable {
             guard bounds.width > 0, bounds.height > 0,
                   image.size.width > 0, image.size.height > 0 else { return }
 
-            let minimumScale = min(bounds.width / image.size.width, bounds.height / image.size.height)
+            let minimumScale = HeroGeometry.aspectFitScale(contentSize: image.size, in: bounds)
+            // Return to identity first: setting frame on a scaled view resizes its
+            // bounds by the inverse scale, leaving the image oversized after rotation.
+            scrollView.minimumZoomScale = 1
+            scrollView.maximumZoomScale = 1
+            scrollView.zoomScale        = 1
+            imageView.frame        = CGRect(origin: .zero, size: image.size)
+            scrollView.contentSize = image.size
             scrollView.minimumZoomScale = minimumScale
             scrollView.maximumZoomScale = max(minimumScale, parent.maximumZoomScale)
-            imageView.frame       = CGRect(origin: .zero, size: image.size)
-            scrollView.contentSize = image.size
-            scrollView.zoomScale   = minimumScale
+            scrollView.zoomScale        = minimumScale
             centre(imageView, in: scrollView)
+            // Insets alone keep the scroll position of the zoomed or resized state.
+            let inset = HeroGeometry.centringInset(contentSize: scrollView.contentSize, in: bounds)
+            scrollView.contentOffset = CGPoint(x: -inset.width, y: -inset.height)
             publishMinimumZoom(scrollView)
         }
 
+        func perform(_ action: ZoomAction) {
+            guard let scrollView else { return }
+            switch action {
+            case .zoomIn:
+                let targetScale = min(scrollView.minimumZoomScale * 2, scrollView.maximumZoomScale)
+                scrollView.setZoomScale(targetScale, animated: true)
+            case .reset:
+                scrollView.setZoomScale(scrollView.minimumZoomScale, animated: true)
+            }
+        }
+
         private func centre(_ imageView: UIImageView, in scrollView: UIScrollView) {
-            let bounds  = scrollView.bounds.size
-            let content = scrollView.contentSize
-            scrollView.contentInset = UIEdgeInsets(
-                top:    max((bounds.height - content.height) / 2, 0),
-                left:   max((bounds.width  - content.width)  / 2, 0),
-                bottom: max((bounds.height - content.height) / 2, 0),
-                right:  max((bounds.width  - content.width)  / 2, 0))
+            let inset = HeroGeometry.centringInset(contentSize: scrollView.contentSize, in: scrollView.bounds.size)
+            scrollView.contentInset = UIEdgeInsets(top:    inset.height,
+                                                   left:   inset.width,
+                                                   bottom: inset.height,
+                                                   right:  inset.width)
         }
 
         private func publishMinimumZoom(_ scrollView: UIScrollView) {
